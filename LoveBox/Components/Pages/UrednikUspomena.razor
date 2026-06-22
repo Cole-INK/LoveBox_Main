@@ -1,0 +1,101 @@
+﻿@page "/podesavanja/uspomene"
+@using System.Text.Json
+@using System.IO
+@using Microsoft.Maui.Storage
+
+<div class="mobile-layout page-enter">
+    <div class="main-content" style="width: 100%;">
+        <h1 class="glavni-naslov-soft text-center">Planer Uspomena 🗓️</h1>
+
+        <div class="podesavanja-sekcija">
+            <label class="lb-label">Izaberi datum:</label>
+            <input type="date" class="lb-input" @bind="NoviDatum" />
+
+            <label class="lb-label">Naslov:</label>
+            <input type="text" class="lb-input" @bind="NoviNaslov" placeholder="Npr. Naša prva šetnja" />
+
+            <label class="lb-label">Opis uspomene:</label>
+            <textarea class="lb-input" @bind="NoviOpis" rows="3" placeholder="Šta se desilo tog dana?"></textarea>
+
+            <button class="btn-primary mt-3" @onclick="DodajUspomenu">SAČUVAJ USPOMENU</button>
+        </div>
+
+        <h3 class="glavni-naslov-soft" style="font-size: 1.2rem; margin-top: 10px;">Unete uspomene:</h3>
+        
+        <div class="lista-stavki w-100 mb-4">
+            @if (!Uspomene.Any())
+            {
+                <p class="text-center" style="color: var(--lb-sepia); opacity: 0.7;">Još uvek nemaš unetih uspomena.</p>
+            }
+            
+            @foreach (var uspomena in Uspomene.OrderByDescending(u => u.Datum))
+            {
+                <div class="stavka-kartica pop-in">
+                    <div style="flex: 1;">
+                        <span style="font-size: 0.8rem; color: var(--lb-coral-pink); font-weight: bold;">@uspomena.Datum.ToString("dd.MM.yyyy")</span>
+                        <h4 style="margin: 2px 0; color: var(--lb-sepia); font-size: 1rem;">@uspomena.Naslov</h4>
+                        <p style="margin: 0; font-size: 0.85rem; color: #8A6D6D;">@uspomena.Opis</p>
+                    </div>
+                    <button class="btn-obrisi" @onclick="() => ObrisiUspomenu(uspomena)">🗑️</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private DateTime NoviDatum = DateTime.Today;
+    private string NoviNaslov = "";
+    private string NoviOpis = "";
+    private List<Uspomena> Uspomene = new List<Uspomena>();
+
+    private string PutanjaDoFajla => Path.Combine(FileSystem.AppDataDirectory, "nase_uspomene.json");
+
+    public class Uspomena
+    {
+        public DateTime Datum { get; set; }
+        public string Naslov { get; set; }
+        public string Opis { get; set; }
+    }
+
+    protected override void OnInitialized()
+    {
+        UcitajPodatke();
+    }
+
+    private void DodajUspomenu()
+    {
+        if (!string.IsNullOrWhiteSpace(NoviNaslov) && !string.IsNullOrWhiteSpace(NoviOpis))
+        {
+            Uspomene.Add(new Uspomena { Datum = NoviDatum, Naslov = NoviNaslov, Opis = NoviOpis });
+            SacuvajStanje();
+            
+            // Očisti formu posle unosa
+            NoviNaslov = "";
+            NoviOpis = "";
+            NoviDatum = DateTime.Today;
+        }
+    }
+
+    private void ObrisiUspomenu(Uspomena u)
+    {
+        Uspomene.Remove(u);
+        SacuvajStanje();
+    }
+
+    // --- LOGIKA ZA LOKALNU MEMORIJU ---
+    private void UcitajPodatke()
+    {
+        if (File.Exists(PutanjaDoFajla))
+        {
+            string json = File.ReadAllText(PutanjaDoFajla);
+            Uspomene = JsonSerializer.Deserialize<List<Uspomena>>(json) ?? new List<Uspomena>();
+        }
+    }
+
+    private void SacuvajStanje()
+    {
+        string json = JsonSerializer.Serialize(Uspomene);
+        File.WriteAllText(PutanjaDoFajla, json);
+    }
+}

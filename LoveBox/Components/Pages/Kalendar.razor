@@ -1,0 +1,153 @@
+﻿@page "/kalendar"
+
+<div class="mobile-layout page-enter">
+    <div class="main-content" style="width: 100%;">
+        
+        <h1 class="glavni-naslov-soft text-center">Naše Uspomene 🗓️</h1>
+
+        <div class="kalendar-navigacija mt-3">
+            <button class="btn-mesec" @onclick="ProsliMesec">⬅</button>
+            <h2 class="mesec-naslov">@PrikazanDatum.ToString("MMMM yyyy").ToUpper()</h2>
+            <button class="btn-mesec" @onclick="SledeciMesec">➡</button>
+        </div>
+
+        <div class="dani-u-nedelji">
+            <div>Pon</div><div>Uto</div><div>Sre</div><div>Čet</div><div>Pet</div><div>Sub</div><div>Ned</div>
+        </div>
+        <div class="kalendar-mreza-wrapper" @key="PrikazanDatum">
+        <div class="kalendar-mreza mb-4">
+            @for (int i = 0; i < PraznaMestaNaPocetku; i++)
+            {
+                <div class="dan prazan"></div>
+            }
+
+            @for (int dan = 1; dan <= BrojDanaUMesecu; dan++)
+            {
+                int trenutniDan = dan;
+                DateTime datumPolja = new DateTime(PrikazanDatum.Year, PrikazanDatum.Month, trenutniDan);
+                
+                // Logika za obeležavanje
+                bool jeDeseti = trenutniDan == 10;
+                bool jeGodisnjica = trenutniDan == 10 && PrikazanDatum.Month == 8;
+                Uspomena uspomena = Uspomene.FirstOrDefault(u => u.Datum.Date == datumPolja.Date);
+                bool imaUspomenu = uspomena != null;
+
+                // Dodajemo 'soft-bounce' da godišnjica lagano pulsira
+                <div class="dan @(jeDeseti ? "deseti" : "") @(jeGodisnjica ? "godisnjica soft-bounce" : "") @(imaUspomenu ? "ima-uspomenu" : "")"
+                     @onclick="() => OtvoriDan(datumPolja)">
+
+                    <span class="broj-dana">@trenutniDan</span>
+
+                    @if (jeGodisnjica)
+                    {
+                        <span class="srce-ikona">💖</span>
+                    }
+                    else if (jeDeseti || imaUspomenu)
+                    {
+                        <span class="srce-ikona">❤️</span>
+                    }
+                </div>
+            }
+        </div>
+        </div>
+    </div>
+</div>
+
+@if (PrikazanModal)
+{
+    <div class="modal-overlay" @onclick="ZatvoriModal">
+        <div class="modal-sadrzaj" @onclick:stopPropagation="true">
+            <button class="btn-zatvori" @onclick="ZatvoriModal">✖</button>
+            
+            <h3 class="glavni-naslov-soft" style="font-size: 1.3rem; margin-top: 10px;">@IzabraniDatum?.ToString("dd. MMMM yyyy.")</h3>
+
+            @if (IzabranaUspomena != null)
+            {
+                <h4 style="color: var(--lb-coral-pink); font-weight: 700; margin-bottom: 10px;">@IzabranaUspomena.Naslov</h4>
+                <p style="color: var(--lb-sepia); line-height: 1.4;">@IzabranaUspomena.Opis</p>
+            }
+            else if (IzabraniDatum?.Day == 10 && IzabraniDatum?.Month == 8)
+            {
+                <h4 style="color: var(--lb-coral-pink); font-weight: 700; margin-bottom: 10px;">Naša Godišnjica! 🎉</h4>
+                <p style="color: var(--lb-sepia); line-height: 1.4;">Dan kada smo zvanično postali Piki i Sara. Najbolja odluka u mom životu!</p>
+            }
+            else if (IzabraniDatum?.Day == 10)
+            {
+                <h4 style="color: var(--lb-coral-pink); font-weight: 700; margin-bottom: 10px;">Mesečnica ❤️</h4>
+                <p style="color: var(--lb-sepia); line-height: 1.4;">Još jedan mesec sa mojim omiljenim borcem. Volim te!</p>
+            }
+            else
+            {
+                <p style="color: var(--lb-sepia); line-height: 1.4;">Običan dan, ali poseban jer ga delim sa tobom.</p>
+            }
+            
+            <div class="modal-dugmici mt-4">
+                <button class="btn-primary w-100" @onclick="ZatvoriModal">Zatvori</button>
+            </div>
+        </div>
+    </div>
+}
+@code {
+    private DateTime PrikazanDatum = DateTime.Today;
+    private int BrojDanaUMesecu => DateTime.DaysInMonth(PrikazanDatum.Year, PrikazanDatum.Month);
+    // Dodato za animacije
+    private string SmerAnimacije = "fade-in-kalendar";
+
+    @inject IJSRuntime JS
+
+    private async Task ProsliMesec()
+    {
+        await JS.InvokeVoidAsync("animateCalendarOut", "prev");
+        SmerAnimacije = "swipe-right";
+        PrikazanDatum = PrikazanDatum.AddMonths(-1);
+    }
+
+    private async Task SledeciMesec()
+    {
+        await JS.InvokeVoidAsync("animateCalendarOut", "next");
+        SmerAnimacije = "swipe-left";
+        PrikazanDatum = PrikazanDatum.AddMonths(1);
+    }
+
+    // Računamo koliko praznih kockica treba na početku (da bi prvi dan pao na pravi dan u nedelji)
+    private int PraznaMestaNaPocetku
+    {
+        get
+        {
+            DateTime prviDan = new DateTime(PrikazanDatum.Year, PrikazanDatum.Month, 1);
+            // DayOfWeek je 0 za Nedelju. Mi hoćemo da Ponedeljak bude 0.
+            int danUNedelji = (int)prviDan.DayOfWeek;
+            return danUNedelji == 0 ? 6 : danUNedelji - 1;
+        }
+    }
+
+    // Modal state
+    private bool PrikazanModal = false;
+    private DateTime? IzabraniDatum;
+    private Uspomena IzabranaUspomena;
+
+    
+    private void OtvoriDan(DateTime datum)
+    {
+        IzabraniDatum = datum;
+        IzabranaUspomena = Uspomene.FirstOrDefault(u => u.Datum.Date == datum.Date);
+        PrikazanModal = true;
+    }
+
+    private void ZatvoriModal() => PrikazanModal = false;
+
+    public class Uspomena
+    {
+        public DateTime Datum { get; set; }
+        public string Naslov { get; set; }
+        public string Opis { get; set; }
+    }
+
+    // Tvoja mini-baza uspomena (Možeš da dodaješ koliko god želiš!)
+    private List<Uspomena> Uspomene = new List<Uspomena>
+    {
+        new Uspomena { Datum = new DateTime(2025, 12, 30), Naslov = "Temišvar", Opis = "Šetnje po zimi, grejanje srca i prelepi trgovi." },
+        new Uspomena { Datum = new DateTime(2025, 8, 10), Naslov = "Prvi poljubac ❤️", Opis = "Dan kada je Piki konačno skupio hrabrost! Najbolji letnji dan i ubedljivo najlepša odluka u mom životu." },
+        new Uspomena { Datum = new DateTime(2026, 1, 2), Naslov = "Budimpešta", Opis = "Najbolji početak nove godine ikada!" }
+    };
+}

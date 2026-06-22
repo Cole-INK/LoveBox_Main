@@ -1,0 +1,183 @@
+﻿@page "/kuponi"
+@using System.Text.Json
+@using System.IO
+@using Microsoft.Maui.Storage
+
+<div class="mobile-layout page-enter">
+    <div class="main-content" style="width: 100%;">
+        
+        <h1 class="glavni-naslov-soft">Ljubavni Kuponi 🎟️</h1>
+        <p class="podnaslov text-center">Pažljivo biraj, nema povraćaja!</p>
+
+        <button class="btn-primary mb-4 w-100" @onclick="OtvoriModalZaDodavanje">➕ Napravi novi kupon</button>
+
+        <div class="kuponi-lista w-100">
+            @foreach (var kupon in ListaKupona)
+            {
+                <div class="kupon-kartica @(kupon.Iskoriscen ? "iskoriscen" : "")" @onclick="() => OtvoriModal(kupon)">
+                    <div class="kupon-ikona">@kupon.Ikona</div>
+                    <div class="kupon-info">
+                        <h3>@kupon.Naslov</h3>
+                        <p>@kupon.Opis</p>
+                    </div>
+                    <div class="kupon-status">
+                        @if (kupon.Iskoriscen)
+                        {
+                            <span>Iskorišćeno ❌</span>
+                        }
+                        else
+                        {
+                            <span>Iskoristi ✅</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@if (PrikazanModal && IzabraniKupon != null)
+{
+    <div class="modal-overlay" @onclick="ZatvoriModal">
+        <div class="modal-sadrzaj" @onclick:stopPropagation="true">
+            <button class="btn-zatvori" @onclick="ZatvoriModal">✖</button>
+
+            @if (!IzabraniKupon.Iskoriscen)
+            {
+                <h3 class="glavni-naslov-soft" style="font-size: 1.5rem; margin-top: 10px;">Da li si sigurna?</h3>
+                <p class="mb-4">Želiš da iskoristiš kupon: <br /><strong>@IzabraniKupon.Naslov</strong>?</p>
+
+                <div class="modal-dugmici">
+                    <button class="btn-secondary" @onclick="ZatvoriModal">Ipak ne</button>
+                    <button class="btn-primary" @onclick="IskoristiKupon">Da, iskoristi!</button>
+                </div>
+            }
+            else
+            {
+                <h3 class="glavni-naslov-soft" style="font-size: 1.5rem; margin-top: 10px;">Kasno!</h3>
+                <p class="mb-4">Ovaj kupon je već iskorišćen. Moraš da tražiš novi. 😜</p>
+                <div class="modal-dugmici">
+                    <button class="btn-primary w-100" @onclick="ZatvoriModal">Ok 🙄</button>
+                </div>
+            }
+        </div>
+    </div>
+}
+@if (PrikazanModalDodaj)
+{
+    <div class="modal-overlay" @onclick="ZatvoriModalDodaj">
+        <div class="modal-sadrzaj" @onclick:stopPropagation="true">
+            <button class="btn-zatvori" @onclick="ZatvoriModalDodaj">✖</button>
+
+            <h3 class="glavni-naslov-soft" style="font-size: 1.5rem; margin-top: 10px;">Novi Kupon 🎁</h3>
+
+            <input type="text" class="lb-input" @bind="NoviKupon.Ikona" placeholder="Ikona (npr. 🍕, 🎬, ❤️)" />
+            <input type="text" class="lb-input" @bind="NoviKupon.Naslov" placeholder="Naslov (npr. Filmsko veče)" />
+            <textarea class="lb-input" @bind="NoviKupon.Opis" placeholder="Opis kupona..." rows="3"></textarea>
+
+            <div class="modal-dugmici mt-4">
+                <button class="btn-secondary" @onclick="ZatvoriModalDodaj">Odustani</button>
+                <button class="btn-primary" @onclick="SacuvajNoviKupon">Dodaj</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private string PutanjaDoFajla => Path.Combine(FileSystem.AppDataDirectory, "nasi_kuponi.json");
+
+    private bool PrikazanModal = false;
+    private bool PrikazanModalDodaj = false;
+    private Kupon IzabraniKupon;
+    private Kupon NoviKupon = new Kupon();
+
+    public class Kupon
+    {
+        public int Id { get; set; }
+        public string Naslov { get; set; }
+        public string Opis { get; set; }
+        public string Ikona { get; set; }
+        public bool Iskoriscen { get; set; }
+    }
+
+    private List<Kupon> ListaKupona = new List<Kupon>();
+
+    // OVO SE POKREĆE KADA SE STRANICA UČITA
+    protected override void OnInitialized()
+    {
+        UcitajKupone();
+    }
+
+    private void UcitajKupone()
+    {
+        try
+        {
+            if (File.Exists(PutanjaDoFajla))
+            {
+                string json = File.ReadAllText(PutanjaDoFajla);
+                ListaKupona = JsonSerializer.Deserialize<List<Kupon>>(json);
+            }
+            else
+            {
+                // Ako aplikacija prvi put radi, daj joj početne kupone
+                ListaKupona = new List<Kupon>
+                {
+                    new Kupon { Id = 1, Naslov = "Masaža", Opis = "Pola sata opuštajuće masaže posle napornog dana.", Ikona = "💆‍♀️", Iskoriscen = false },
+                    new Kupon { Id = 2, Naslov = "Kraljevska vožnja", Opis = "Vožnja gde god poželiš, ti si DJ.", Ikona = "🏎️", Iskoriscen = false },
+                    new Kupon { Id = 3, Naslov = "Piki je šef kuhinje", Opis = "Danas ja spremam naša dva velika obroka.", Ikona = "👨‍🍳", Iskoriscen = false }
+                };
+                SacuvajStanje();
+            }
+        }
+        catch
+        {
+            // U slučaju greške pri čitanju fajla
+            ListaKupona = new List<Kupon>();
+        }
+    }
+
+    private void SacuvajStanje()
+    {
+        string json = JsonSerializer.Serialize(ListaKupona);
+        File.WriteAllText(PutanjaDoFajla, json);
+    }
+
+    // -- LOGIKA ZA KORIŠĆENJE --
+    private void OtvoriModal(Kupon kupon)
+    {
+        IzabraniKupon = kupon;
+        PrikazanModal = true;
+    }
+
+    private void ZatvoriModal() => PrikazanModal = false;
+
+    private void IskoristiKupon()
+    {
+        if (IzabraniKupon != null)
+        {
+            IzabraniKupon.Iskoriscen = true;
+            SacuvajStanje(); // ODMAH SPAŠAVA U MEMORIJU
+        }
+        PrikazanModal = false;
+    }
+
+    // -- LOGIKA ZA DODAVANJE --
+    private void OtvoriModalZaDodavanje()
+    {
+        NoviKupon = new Kupon();
+        PrikazanModalDodaj = true;
+    }
+
+    private void ZatvoriModalDodaj() => PrikazanModalDodaj = false;
+
+    private void SacuvajNoviKupon()
+    {
+        if (!string.IsNullOrWhiteSpace(NoviKupon.Naslov))
+        {
+            NoviKupon.Id = ListaKupona.Any() ? ListaKupona.Max(k => k.Id) + 1 : 1;
+            NoviKupon.Iskoriscen = false;
+            ListaKupona.Add(NoviKupon);
+            SacuvajStanje(); // SPAŠAVA NOVI KUPON
+        }
+        PrikazanModalDodaj = false;
+    }
+}

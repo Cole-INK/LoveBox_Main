@@ -1,0 +1,193 @@
+﻿@page "/"
+
+<div class="mobile-layout page-enter">
+    
+    <div class="main-content">
+        
+        <h1 class="glavni-naslov-soft">Zašto Piki voli Saru ❤️</h1>
+
+        <div class="speech-bubble soft-bounce">
+            <p class="m-0">@DnevnaPoruka</p>
+        </div>
+
+        <img src="Pile_Sajt.png" alt="Pile Narator" class="pile-image-soft" />
+
+        <div class="sos-container mt-4 mb-5 w-100 text-center">
+            <p class="sos-subtext mb-2 px-3" style="font-size: 0.9rem; line-height: 1.2;">Težak dan? Boli te nešto?</p>
+            
+            <a href="sms:+381641269869?body=Nedostaješ%20mi%20Piki%20❤️" class="sos-button text-decoration-none">
+                <span class="sos-text-main">SOS</span>
+            </a>
+            <span class="sos-subtext mt-2"></span>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string DnevnaPoruka = "";
+
+   private List<string> Razlozi = new List<string>
+{
+        "Zato što si najveći borac kojeg Pile poznaje.",
+        "Zato što imaš najlepše plave oči u kojima Pile može da se izgubi.",
+        "Zato što pored tebe uvek mogu da budem 100% svoj.",
+        "Zato što radiš toliko naporno i Pile je beskrajno ponosan na svaki tvoj uspeh.",
+        "Zato što si neverovatno zrela za svoje godine.",
+        "Zato što su naše avanture po Temišvaru i Budimpešti moje najlepše uspomene.",
+        "Zato što se svakog dana boriš kao lavica i nikada ne odustaješ.",
+        "Zato što je tvoja prirodno plava kosa nešto najlepše što sam ikada video.",
+        "Zato što unosiš neverovatnu toplinu i mir u moj život.",
+        "Zato što je svaki odlazak negde sa tobom, pa makar i u Palatu nauke, prava avantura.",
+        "Zato što uvek znaš šta treba da kažeš u pravom trenutku.",
+        "Zato što Pile obožava da ti mrsi tu tvoju savršenu plavu kosu.",
+        "Zato što tvoja snaga u borbi sa svakodnevnim preprekama ostavlja bez teksta.",
+        "Zato što je moj omiljeni deo dana onaj koji provedem sa tobom.",
+        "Zato što imaš najmekšu i najlepšu kožu na celom svetu.",
+        "Zato što me svakog dana činiš boljim čovekom nego što sam bio juče.",
+        "Zato što tvoja ambicija i trud inspirišu Pileta da i sam zapne više.",
+        "Zato što čak i kada ti je teško, ti nađeš snage za osmeh.",
+        "Zato što mi daješ bezuslovnu podršku u svemu što radim.",
+        "Zato što je svaki dodir tvoje kože za mene čista magija.",
+        "Zato što razmišljaš unapred i uvek brineš o nama.",
+        "Zato što veruješ u mene čak i kada ja sumnjam u sebe.",
+        "Zato što si fizički savršenstvo kakvo Pile nije ni sanjao da postoji.",
+        "Zato što mi tvoja hrabrost pokazuje šta znači biti istinski jak.",
+        "Zato što se u tvom zagrljaju osećam kao da sam stigao kući.",
+        "Zato što pored tebe Pile oseća sigurnost, jer zna da imaš rešenje za sve.",
+        "Zato što mi srce preskoči svaki put kada te pogledam.",
+        "Zato što si moj lični superheroj.",
+        "Zato što uz tebe svaki problem deluje rešivo.",
+        "Zato što stojiš čvrsto na zemlji, ali mi dozvoljavaš da letimo zajedno.",
+        "Zato što si nestvarno lepa, i spolja i iznutra.",
+        "Zato što ne dozvoljavaš da te bilo šta u životu uspori.",
+        "Zato što Pile sa tobom može da bude i ozbiljan i potpuno blesav.",
+        "Zato što tvoj trud nikada ne prolazi nezapaženo.",
+        "Zato što tvoj osmeh može da osvetli i najmračniju sobu.",
+        "Zato što si ti moj najveći vetar u leđa.",
+        "Zato što Pile uči o hrabrosti samo gledajući tebe.",
+        "Zato što ti čak i ne moraš da se trudiš da bi bila prelepa.",
+        "Zato što si ti definicija jake, nezavisne i pametne žene.",
+        "Zato što me tvoja ljubav greje i u najhladnijim danima.",
+        "Zato što tvoja volja za životom pomera planine.",
+        "Zato što Pile ne može da skine pogled sa tebe.",
+        "Zato što je život sa tobom jedna prelepa avantura.",
+        "Zato što Pile obožava način na koji tvoj mozak radi.",
+        "Zato što si ti ubedljivo najlepša devojka koja je ikada koračala ovom planetom.",
+        "Zato što zbog tebe Pile svako jutro ustaje sa osmehom.",
+        "Zato što si dokaz da pravi lavovi dolaze u najlepšem mogućem obliku.",
+        "Zato što ti prelepo stoji apsolutno sve što obučeš.",
+        "Zato što ti uvek znaš kako da me smiriš.",
+        "Zato što se tvoja lepota ne može opisati ni u jednom stripu.",
+        "Zato što si ti moje sigurno mesto.",
+        "Zato što praviš najbolje uspomene sa mnom.",
+        "Zato što niko ne ume da me nasmeje kao ti.",
+        "Zato što Pile obožava način na koji se smeješ.",
+        "Zato što si ti moja",
+        "Zato što tvoja borba sa artritisom pokazuje koliki si zapravo tigar od žene.",
+        "Zato što ni fizički bol ne može da obriše tvoj predivan osmeh.",
+        "Zato što bih zbog tebe peške išao kroz najveću gužvu od Zvezdare do Novog Beograda, samo da te vidim.",
+        "Zato što u tvojim plavim očima vidim našu budućnost.",
+        "Zato što se divim tvojoj neverovatnoj radnoj etici.",
+        "Zato što si ti moj omiljeni suvozač, bez obzira gde idemo i koja kola vozimo.",
+        "Zato što tvoje telo ponekad trpi, ali tvoj duh ostaje apsolutno nesalomiv.",
+        "Zato što mi srce kuca brže nego na startu F1 trke kada te ugledam.",
+        "Zato što obožavam kako ti prirodno plava kosa pada preko ramena.",
+        "Zato što tvoja zrelost čini da se pored tebe osećam kao da mogu da osvojim svet.",
+        "Zato što uvek nađeš vremena za mene, ma koliko naporno radila tog dana.",
+        "Zato što je tvoja koža mekša od najfinije svile.",
+        "Zato što umeš da voliš tako snažno da to briše sve moje brige.",
+        "Zato što si ti razlog zašto se trudim da budem bolji muškarac.",
+        "Zato što Pile voli svaki tvoj pogled ispod obrva.",
+        "Zato što mi je svaki dan sa tobom kao da sam osvojio na lotou.",
+        "Zato što uvek imaš zreo, pametan i iskren savet za mene.",
+        "Zato što tvoja lepota ne bledi, već si svakog dana sve lepša.",
+        "Zato što se ponosim tobom više nego bilo čim u životu.",
+        "Zato što volim onaj osećaj kada me ujutru prva zagrliš.",
+        "Zato što tvoj glas deluje kao terapija za moje živce.",
+        "Zato što se nikada ne žališ, već stisneš zube i guraš napred.",
+        "Zato što znaš da me nasmeješ i kada mi nije do smeha.",
+        "Zato što je tvoja energija zarazna.",
+        "Zato što obožavam tvoj smisao za humor.",
+        "Zato što si ti jedina osoba sa kojom želim da delim svaku tajnu.",
+        "Zato što si neverovatno pažljiva prema ljudima koje voliš.",
+        "Zato što tvoje prisustvo pretvara običnu sobu u dom.",
+        "Zato što se pored tebe budim pun elana i motivacije.",
+        "Zato što tvoj dodir leči moj umor.",
+        "Zato što me razumeš i kada ne umem da objasnim kako se osećam.",
+        "Zato što Pile voli tvoj ukus za modu.",
+        "Zato što si ti zvezda vodilja mog života.",
+        "Zato što svaki tvoj uspeh proslavljam kao svoj.",
+        "Zato što sa tobom mogu da pričam o apsolutno svemu, od programiranja do gluposti.",
+        "Zato što ti nije teško da saslušaš moje probleme sa kodom.",
+        "Zato što si ti moja inspiracija za sve velike stvari koje planiram.",
+        "Zato što niko ne ume da me zagrli tako jako i iskreno kao ti.",
+        "Zato što obožavam način na koji me držiš za ruku u autu.",
+        "Zato što si preživela sve teške dane i iz njih izašla još lepša i jača.",
+        "Zato što si ti definicija hrabrosti u mojim očima.",
+        "Zato što mi tvoje poruke ulepšaju i najdosadniji radni dan.",
+        "Zato što Pile obožava da gleda filmove sa tobom.",
+        "Zato što ti je osmeh iskren i topao.",
+        "Zato što umeš da me spustiš na zemlju kad preteram.",
+        "Zato što volim što si baš ti odabrala mene.",
+        "Zato što si pametnija nego što i sama misliš.",
+        "Zato što volim svaki tvoj simpatični tik i naviku.",
+        "Zato što mi daješ motivaciju da treniram, učim i radim na sebi.",
+        "Zato što ne postoji prepreka koju mi zajedno ne možemo da srušimo.",
+        "Zato što si ti moja omiljena pobeda u životu.",
+        "Zato što Pile jedva čeka da vidi šta nam donosi svaka sledeća godina.",
+        "Zato što tvoja empatija i dobrota nemaju granice.",
+        "Zato što obožavam kako ti stoje moje majice.",
+        "Zato što mi tvoj miris momentalno popravi raspoloženje.",
+        "Zato što umeš da prepoznaš kad mi treba prostor, a kad mi treba zagrljaj.",
+        "Zato što si nezavisna, a opet toliko nežna.",
+        "Zato što Pile ne ume da zamisli svoju budućnost bez tvojih plavih očiju.",
+        "Zato što svaki put kada se nasmeješ, moj svet postane malo lepši.",
+        "Zato što si ti dokaz da srodne duše zaista postoje.",
+        "Zato što mi je svaki tvoj poljubac nagrada.",
+        "Zato što te volim čak i kada se raspravljamo oko sitnica.",
+        "Zato što si ti najsjajniji dragulj mog života.",
+        "Zato što obožavam da slušam tvoje planove za budućnost.",
+        "Zato što si žena, devojčica i lavica, sve u isto vreme.",
+        "Zato što me tvoja smirenost fascinira.",
+        "Zato što uz tebe učim da budem strpljiviji.",
+        "Zato što Pile zna da je uz tebe sve moguće.",
+        "Zato što bih ti skinuo zvezde sa neba, da to tražiš.",
+        "Zato što si prelepa čak i ujutru kad se tek probudiš.",
+        "Zato što volim način na koji izgovaraš moje ime.",
+        "Zato što ti je srce ogromno i puno ljubavi.",
+        "Zato što se tvoja aura oseti čim uđeš u prostoriju.",
+        "Zato što ti apsolutno verujem.",
+        "Zato što tvoj osmeh rešava svaki moj bag u glavi.",
+        "Zato što mi svaki dan sa tobom prolazi prebrzo.",
+        "Zato što si uvek fer i iskrena prema meni.",
+        "Zato što si ti moja mirna luka posle svakog životnog nevremena.",
+        "Zato što volim da te iznenađujem, baš kao sa ovom aplikacijom.",
+        "Zato što Pile voli kada si srećna.",
+        "Zato što me tvoj entuzijazam pokreće.",
+        "Zato što si neverovatno šarmantna i harizmatična.",
+        "Zato što te volim više nego što bilo koji kod ili reč može da opiše.",
+        "Zato što tvoja lepota izbija iz svake tvoje pore.",
+        "Zato što se u tebi krije čitav jedan predivan univerzum.",
+        "Zato što svaki tvoj savet ima smisla i težinu.",
+        "Zato što uvek znaš da napraviš pravu atmosferu.",
+        "Zato što sa tobom tišina nikada nije neprijatna.",
+        "Zato što si ti moje najveće blago.",
+        "Zato što si ti moja omiljena melodija.",
+        "Zato što Pile obožava način na koji hodaš i držiš do sebe.",
+        "Zato što zračiš nekom posebnom, samo tvojom svetlošću.",
+        "Zato što te volim takvu kakva jesi, sa svim tvojim savršenim nesavršenostima.",
+        "Zato što si ti žena o kojoj sam maštao celog života.",
+        "Zato što si prosto jedinstvena i neponovljiva."
+    };
+
+    protected override void OnInitialized()
+    {
+        DateTime pocetniDatum = new DateTime(2026, 3, 11);
+
+        int prosloDana = (DateTime.Today - pocetniDatum).Days;
+
+        int izabranIndex = prosloDana % Razlozi.Count;
+
+        DnevnaPoruka = Razlozi[izabranIndex];
+    }
+}

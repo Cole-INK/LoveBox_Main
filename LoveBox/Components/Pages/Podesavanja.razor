@@ -1,0 +1,88 @@
+﻿@page "/podesavanja"
+@using System.Text.Json
+@using System.IO
+@using Microsoft.Maui.Storage
+@inject NavigationManager NavManager
+
+<div class="mobile-layout page-enter">
+    <div class="main-content" style="width: 100%;">
+        
+        <h1 class="glavni-naslov-soft">Podešavanja ⚙️</h1>
+        
+        <div class="podesavanja-sekcija pop-in">
+            <h3 class="sekcija-naslov">Tvoj Avatar</h3>
+            <div class="avatar-izbor">
+                @foreach (var avatar in Avatari)
+                {
+                    <div class="avatar-krug @(IzabraniAvatar == avatar ? "aktivni" : "")" @onclick="() => IzaberiAvatar(avatar)">
+                        @avatar
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="podesavanja-sekcija pop-in" style="animation-delay: 0.1s;">
+            <h3 class="sekcija-naslov">Dnevne Poruke & Datumi</h3>
+            <div class="navigacija-kolona">
+                <button class="btn-secondary w-100 mb-2" @onclick="OtvoriListuPoruka">✏️ Uredi Dnevne Poruke</button>
+                <button class="btn-secondary w-100" @onclick="OtvoriListuDatuma">🗓️ Uredi Važne Datume</button>
+            </div>
+        </div>
+
+        <div class="podesavanja-sekcija pop-in" style="animation-delay: 0.2s;">
+            <h3 class="sekcija-naslov">SOS Dugme</h3>
+            <div class="w-100">
+                <p style="font-size: 0.8rem; margin-bottom: 10px;">Broj telefona:</p>
+                <input type="text" class="lb-input" @bind="SosBroj" placeholder="+38164..." />
+                
+                <p style="font-size: 0.8rem; margin-top: 10px; margin-bottom: 10px;">Podrazumevana poruka:</p>
+                <textarea class="lb-input" @bind="SosPoruka" rows="2" placeholder="Npr. Nedostaješ mi..."></textarea>
+                
+                <button class="btn-primary mt-3" @onclick="SacuvajSos">Sačuvaj SOS</button>
+            </div>
+        </div>
+
+        <div class="podesavanja-sekcija pop-in" style="animation-delay: 0.3s;">
+            <h3 class="sekcija-naslov">Novi Kuponi</h3>
+            <p style="font-size: 0.8rem; margin-bottom: 15px;">Napravi kupon koji će druga strana videti:</p>
+            
+            <button class="btn-secondary w-100" @onclick='() => NavManager.NavigateTo("/podesavanja/kuponi")'>
+                🎟️ Uredi Vaučere i Kupone
+            </button>
+        </div>
+
+    </div>
+</div>
+
+@code {
+    // --- PODACI ZA SOS ---
+    private string SosBroj = "+381641269869";
+    private string SosPoruka = "Nedostaješ mi Piki ❤️";
+
+    // --- PODACI ZA AVATAR ---
+    private List<string> Avatari = new List<string> { "🐥", "🐻", "🦊", "🐯", "🐶" };
+    private string IzabraniAvatar = "🐥";
+
+    protected override void OnInitialized()
+    {
+        // Ovde ćemo kasnije učitavati iz Preferences/File
+        SosBroj = Microsoft.Maui.Storage.Preferences.Default.Get("SosBroj", "+381641269869");
+        SosPoruka = Microsoft.Maui.Storage.Preferences.Default.Get("SosPoruka", "Nedostaješ mi Piki ❤️");
+    }
+
+    private void IzaberiAvatar(string avatar)
+    {
+        IzabraniAvatar = avatar;
+        // Ovde ide logika za čuvanje u Preferences
+    }
+
+    private void SacuvajSos()
+    {
+        Microsoft.Maui.Storage.Preferences.Default.Set("SosBroj", SosBroj);
+        Microsoft.Maui.Storage.Preferences.Default.Set("SosPoruka", SosPoruka);
+        // Opciona poruka o uspehu
+    }
+
+    private void OtvoriListuPoruka() { NavManager.NavigateTo("/podesavanja/poruke"); }
+    private void OtvoriListuDatuma() { NavManager.NavigateTo("/podesavanja/uspomene"); }
+}

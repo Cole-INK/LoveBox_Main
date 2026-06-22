@@ -1,0 +1,69 @@
+﻿@inherits LayoutComponentBase
+
+<div class="app-wrapper">
+
+    <svg class="dekor-gore-desno" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#E8D1C5" opacity="0.6" d="M45.7,-76.4C58.9,-69.3,69,-55.4,76.5,-40.5C84,-25.6,88.9,-9.7,86.7,5.5C84.5,20.7,75.1,35.1,63.6,46.7C52.1,58.3,38.5,67.1,23.3,73.5C8.1,79.9,-8.7,83.9,-23.8,79.5C-38.9,75.1,-52.3,62.3,-63.4,48C-74.5,33.7,-83.3,18,-85.4,1.6C-87.5,-14.8,-82.9,-30.3,-73.4,-42.6C-63.9,-54.9,-49.5,-64,-35.3,-70.7C-21.1,-77.4,-7.1,-81.7,7.7,-84.3C22.5,-86.9,45.7,-76.4,45.7,-76.4Z" transform="translate(100 100)" />
+    </svg>
+    <svg class="dekor-dole-levo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#DDA7A5" opacity="0.3" d="M39.9,-65.4C53.6,-57.1,68,-48.9,76.5,-36.1C85,-23.3,87.6,-5.9,83.9,10.1C80.2,26.1,70.2,40.7,58.3,51.8C46.4,62.9,32.6,70.5,17.4,75C2.2,79.5,-14.4,80.9,-29.3,76C-44.2,71.1,-57.4,59.9,-66.1,46.2C-74.8,32.5,-79,16.2,-77.9,0.6C-76.8,-15,-70.4,-29.9,-60.9,-41.8C-51.4,-53.7,-38.8,-62.6,-25.4,-71.1C-12,-79.6,2.2,-87.7,16.1,-85.2C30,-82.7,39.9,-65.4,39.9,-65.4Z" transform="translate(100 100)" />
+    </svg>
+
+    <main style="position: relative; z-index: 1;">
+        @Body
+    </main>
+
+    <nav class="bottom-nav">
+        
+        <NavLink class="nav-item" href="/" Match="NavLinkMatch.All">
+            <svg class="lb-icon" viewBox="0 0 24 24">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <span style="margin-top: 4px;">Piki</span>
+        </NavLink>
+
+     @*    <NavLink class="nav-item" href="/Strip">
+            <svg class="lb-icon" viewBox="0 0 24 24">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <span style="margin-top: 4px;">Strip</span>
+        </NavLink> *@
+
+        <NavLink class="nav-item" href="/Kalendar">
+            <svg class="lb-icon" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span style="margin-top: 4px;">Uspomene</span>
+        </NavLink>
+
+        <NavLink class="nav-item" href="/Kuponi">
+            <svg class="lb-icon" viewBox="0 0 24 24">
+                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+                <path d="M12 9v6"></path>
+                <path d="M8 12h8"></path>
+            </svg>
+            <span style="margin-top: 4px;">Kuponi</span>
+        </NavLink>
+
+        <NavLink class="nav-item" href="/bucketlist">
+            <svg class="nav-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+            <span>Snovi</span>
+        </NavLink>
+
+        <NavLink class="nav-item" href="/Uparivanje">
+            <svg class="lb-icon" viewBox="0 0 24 24">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span style="margin-top: 4px;">Uparivanje</span>
+        </NavLink>
+
+    </nav>
+</div>

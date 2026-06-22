@@ -1,0 +1,188 @@
+﻿@page "/podesavanja/poruke"
+@using System.Text.Json
+@using System.IO
+@using Microsoft.Maui.Storage
+@inject NavigationManager NavManager
+
+<div class="mobile-layout page-enter">
+    <div class="main-content" style="width: 100%;">
+        <h1 class="glavni-naslov-soft text-center">Dnevne Poruke ❤️</h1>
+        <p class="text-center mb-3" style="color: var(--lb-sepia); font-size: 0.9rem;">Razlozi zašto je voliš.</p>
+
+        <div class="d-flex w-100 mb-3" style="gap: 10px;">
+            <button class="btn-tab @(!AiModAktivan ? "aktivan" : "")" @onclick="() => AiModAktivan = false">
+                ✍️ Moje reči
+            </button>
+            <button class="btn-tab @(AiModAktivan ? "aktivan" : "")" @onclick="() => AiModAktivan = true">
+                ✨ AI Pomoćnik
+            </button>
+        </div>
+
+        <div class="podesavanja-sekcija" style="position: relative; overflow: hidden;">
+            
+            @if (!AiModAktivan)
+            {
+                <div class="pop-in w-100">
+                    <label class="lb-label">Upiši svoju poruku:</label>
+                    <textarea class="lb-input" @bind="NovaPoruka" rows="3" placeholder="Zato što imaš najlepši osmeh..."></textarea>
+                    <button class="btn-primary mt-3 w-100" @onclick="DodajPoruku">DODAJ PORUKU</button>
+                </div>
+            }
+            else
+            {
+                <div class="pop-in w-100">
+                    <label class="lb-label" style="color: var(--lb-coral-pink);">Opiši Saru (šta voli, vrline, mane...):</label>
+                    <textarea class="lb-input" @bind="OpisZaAi" rows="3" placeholder="Npr. Tvrdoglava je, voli mace, obožava Witcher 3, ima prelepe oči..."></textarea>
+                    
+                    <button class="btn-primary mt-3 w-100" @onclick="GenerisiAiPredloge" disabled="@UcitavanjeAi">
+                        @if (UcitavanjeAi)
+                        {
+                            <span>⏳ Razmišljam...</span>
+                        }
+                        else
+                        {
+
+                            <span>✨ GENERIŠI PREDLOGE</span>
+                        }
+                    </button>
+
+                    @if (AiPredlozi.Any())
+                    {
+                        <div class="ai-predlozi-kontejner mt-4">
+                            <p style="font-size: 0.8rem; font-weight: bold; color: var(--lb-sepia);">Klikni na ➕ da dodaš u svoju listu:</p>
+                            @foreach (var predlog in AiPredlozi)
+                            {
+                                <div class="ai-stavka">
+                                    <p>@predlog</p>
+                                    <button class="btn-dodaj-mali" @onclick="() => DodajIzPredloga(predlog)">➕</button>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <h3 class="glavni-naslov-soft" style="font-size: 1.2rem; margin-top: 10px;">Tvoja lista (@Poruke.Count):</h3>
+
+        <div class="lista-stavki w-100 mb-4">
+            @if (!Poruke.Any())
+            {
+                <p class="text-center" style="color: var(--lb-sepia); opacity: 0.7;">Tvoja lista je trenutno prazna.</p>
+            }
+
+            @foreach (var poruka in Poruke.AsEnumerable().Reverse())
+            {
+                <div class="stavka-kartica pop-in">
+                    <p style="margin: 0; font-size: 0.95rem; flex: 1; color: var(--lb-sepia); line-height: 1.3;">@poruka</p>
+                    <button class="btn-obrisi" @onclick="() => ObrisiPoruku(poruka)">🗑️</button>
+                </div>
+            }
+        </div>
+
+        <div class="w-100 mt-2 mb-5">
+            <button class="btn-secondary text-center d-block w-100" @onclick='() => NavManager.NavigateTo("/podesavanja")' style="background-color: transparent; border: 2px solid var(--lb-peach);">
+                ⬅ Nazad na Podešavanja
+            </button>
+        </div>
+
+    </div>
+</div>
+
+@code {
+    private bool AiModAktivan = false;
+    private bool UcitavanjeAi = false;
+    
+    // Polja za unos
+    private string NovaPoruka = "";
+    private string OpisZaAi = "";
+    
+    // Liste
+    private List<string> Poruke = new List<string>();
+    private List<string> AiPredlozi = new List<string>();
+
+    private string PutanjaDoFajla => Path.Combine(FileSystem.AppDataDirectory, "dnevne_poruke.json");
+
+    protected override void OnInitialized()
+    {
+        UcitajPodatke();
+    }
+
+    // --- MANUELNI UNOS ---
+    private void DodajPoruku()
+    {
+        if (!string.IsNullOrWhiteSpace(NovaPoruka))
+        {
+            Poruke.Add(NovaPoruka);
+            SacuvajStanje();
+            NovaPoruka = "";
+        }
+    }
+
+    // --- AI MOD LOGIKA ---
+    private void DodajIzPredloga(string predlog)
+    {
+        if (!Poruke.Contains(predlog))
+        {
+            Poruke.Add(predlog);
+            SacuvajStanje();
+            
+            // Opciono: Skloni ga iz predloga kad ga doda
+            AiPredlozi.Remove(predlog);
+        }
+    }
+
+    private async Task GenerisiAiPredloge()
+    {
+        if (string.IsNullOrWhiteSpace(OpisZaAi)) return;
+
+        UcitavanjeAi = true;
+        AiPredlozi.Clear();
+        StateHasChanged();
+
+        // Simulacija čekanja na API (1.5 sekunde)
+        await Task.Delay(1500);
+
+        // OVO JE MESTO GDE ZOVEŠ PRAVI API (npr. HttpClient.PostAsync ka Google Gemini)
+        // Za sada, naš "Pametni Simulator" analizira tekst i pravi personalizovane poruke:
+        string opis = OpisZaAi.ToLower();
+        
+        AiPredlozi.Add("Zato što i pored svih mojih mana, ti biraš da budeš tu.");
+        AiPredlozi.Add("Zato što me tvoj osmeh leči i kad mi je najteže.");
+        AiPredlozi.Add("Zato što je svaki dan sa tobom nova, prelepa avantura.");
+
+        if (opis.Contains("oči")) AiPredlozi.Add("Zato što se u tvojim očima gubim iznova svaki dan.");
+        if (opis.Contains("tvrdoglav")) AiPredlozi.Add("Zato što volim čak i tu tvoju preslatku tvrdoglavost.");
+        if (opis.Contains("witcher") || opis.Contains("igric")) AiPredlozi.Add("Zato što si ti moj omiljeni Player 2 u životu.");
+        if (opis.Contains("ljut")) AiPredlozi.Add("Zato što si najslađa na svetu kad se ljutiš na mene.");
+        if (opis.Contains("mac") || opis.Contains("mack")) AiPredlozi.Add("Zato što si umiljata baš kao tvoje mace koje toliko voliš.");
+        
+        AiPredlozi.Add("Zato što me razumeš i kada ne izgovorim ni reč.");
+        AiPredlozi.Add("Zato što uz tebe želim da budem bolji čovek.");
+
+        UcitavanjeAi = false;
+        StateHasChanged();
+    }
+
+    private void ObrisiPoruku(string p)
+    {
+        Poruke.Remove(p);
+        SacuvajStanje();
+    }
+
+    // --- LOKALNA MEMORIJA ---
+    private void UcitajPodatke()
+    {
+        if (File.Exists(PutanjaDoFajla))
+        {
+            string json = File.ReadAllText(PutanjaDoFajla);
+            Poruke = JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
+        }
+    }
+
+    private void SacuvajStanje()
+    {
+        string json = JsonSerializer.Serialize(Poruke);
+        File.WriteAllText(PutanjaDoFajla, json);
+    }
+}

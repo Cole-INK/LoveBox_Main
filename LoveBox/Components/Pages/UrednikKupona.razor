@@ -1,0 +1,167 @@
+﻿@page "/podesavanja/kuponi"
+@using System.Text.Json
+@using System.IO
+@using Microsoft.Maui.Storage
+@inject NavigationManager NavManager
+@inject Services.LokalniAsistent Asistent
+
+<div class="mobile-layout page-enter">
+    <div class="main-content" style="width: 100%;">
+        <h1 class="glavni-naslov-soft text-center">Novi Kupon 🎟️</h1>
+
+@*         <div class="podesavanja-sekcija">
+            
+            <label class="lb-label">Izaberi ikonu:</label>
+            <div class="ikone-izbor">
+                @foreach (var ikona in PonudjeneIkone)
+                {
+                    <div class="ikona-krug @(NovaIkona == ikona ? "aktivni" : "")" @onclick="() => NovaIkona = ikona">
+                        @ikona
+                    </div>
+                }
+            </div>
+
+            <label class="lb-label">Naslov kupona:</label>
+            <input type="text" class="lb-input" @bind="NoviNaslov" placeholder="Npr. Filmsko veče" />
+
+            <label class="lb-label">Opis (Pravila):</label>
+            <textarea class="lb-input" @bind="NoviOpis" rows="3" placeholder="Šta ovaj kupon obezbeđuje?"></textarea>
+
+            <button class="btn-primary mt-3" @onclick="DodajKupon">KREIRAJ KUPON</button>
+        </div> *@
+        <div class="podesavanja-sekcija">
+            
+            <div style="display: flex; gap: 10px; width: 100%;">
+                <div style="width: 80px;">
+                    <label class="lb-label">Ikona:</label>
+                    <input type="text" class="lb-input text-center" @bind="NovaIkona" style="font-size: 1.5rem;" placeholder="🍕" />
+                </div>
+                <div style="flex: 1;">
+                    <label class="lb-label">Naslov kupona:</label>
+                    <input type="text" class="lb-input" @bind="NoviNaslov" placeholder="Npr. Filmsko veče" />
+                    <button class="btn-secondary mt-1" @onclick="GenerisiNaslovKupona">💡 Daj mi ideju</button>
+
+                </div>
+            </div>
+
+            <label class="lb-label" style="margin-top: 5px; font-weight: normal; font-size: 0.75rem;">Ili izaberi brzu opciju:</label>
+            <div class="ikone-izbor">
+                @foreach (var ikona in PonudjeneIkone)
+                {
+                    <div class="ikona-krug @(NovaIkona == ikona ? "aktivni" : "")" @onclick="() => NovaIkona = ikona">
+                        @ikona
+                    </div>
+                }
+            </div>
+
+            <label class="lb-label mt-2">Opis (Pravila):</label>
+            <textarea class="lb-input" @bind="NoviOpis" rows="3" placeholder="Šta ovaj kupon obezbeđuje?"></textarea>
+
+            <button class="btn-primary mt-3" @onclick="DodajKupon">KREIRAJ KUPON</button>
+        </div>
+
+        <h3 class="glavni-naslov-soft" style="font-size: 1.2rem; margin-top: 10px;">Aktivni kuponi:</h3>
+
+        <div class="lista-stavki w-100 mb-4">
+            @if (!Kuponi.Any())
+            {
+                <p class="text-center" style="color: var(--lb-sepia); opacity: 0.7;">Nemate kreiranih kupona.</p>
+            }
+
+            @foreach (var kupon in Kuponi.Where(k => !k.Iskoriscen).Reverse())
+            {
+                <div class="stavka-kartica pop-in">
+                    <div style="font-size: 1.8rem; margin-right: 15px;">@kupon.Ikona</div>
+                    <div style="flex: 1;">
+                        <h4 style="margin: 0; color: var(--lb-sepia); font-size: 1rem;">@kupon.Naslov</h4>
+                    </div>
+                    <button class="btn-obrisi" @onclick="() => ObrisiKupon(kupon)">🗑️</button>
+                </div>
+            }
+        </div>
+        <div class="lista-stavki w-100 mb-4">
+        </div>
+
+        <div class="w-100 mt-2 mb-5">
+            <button class="btn-secondary text-center d-block w-100" @onclick='() => NavManager.NavigateTo("/podesavanja")' style="background-color: transparent; border: 2px solid var(--lb-peach);">
+                ⬅ Nazad na Podešavanja
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    // Tvoja "baza" ponuđenih ikonica
+    private List<string> PonudjeneIkone = new List<string> { "🎟️", "🍕", "🎬", "💆‍♀️", "🏎️", "☕", "🎮", "🥂", "🛌", "❤️" };
+    
+    private string NovaIkona = "🎟️"; // Default vrednost
+    private string NoviNaslov = "";
+    private string NoviOpis = "";
+    private List<Kupon> Kuponi = new List<Kupon>();
+
+    private string PutanjaDoFajla => Path.Combine(FileSystem.AppDataDirectory, "nasi_kuponi.json");
+
+    public class Kupon
+    {
+        public int Id { get; set; }
+        public string Naslov { get; set; }
+        public string Opis { get; set; }
+        public string Ikona { get; set; }
+        public bool Iskoriscen { get; set; }
+    }
+    private void GenerisiNaslovKupona()
+    {
+        // Kad klikne, asistent sam popuni polje!
+        NoviNaslov = Asistent.DajIdejuZaKupon();
+    }
+    protected override void OnInitialized()
+    {
+        UcitajPodatke();
+    }
+
+    private void DodajKupon()
+    {
+        if (!string.IsNullOrWhiteSpace(NoviNaslov) && !string.IsNullOrWhiteSpace(NovaIkona))
+        {
+            int noviId = Kuponi.Any() ? Kuponi.Max(k => k.Id) + 1 : 1;
+            
+            Kuponi.Add(new Kupon
+            {
+                Id = noviId,
+                Ikona = NovaIkona,
+                Naslov = NoviNaslov,
+                Opis = NoviOpis,
+                Iskoriscen = false
+            });
+            
+            SacuvajStanje();
+            
+            // Reset forme
+            NoviNaslov = "";
+            NoviOpis = "";
+            NovaIkona = "🎟️"; // Vraća na default
+        }
+    }
+
+    private void ObrisiKupon(Kupon k)
+    {
+        Kuponi.Remove(k);
+        SacuvajStanje();
+    }
+
+    // --- LOGIKA ZA LOKALNU MEMORIJU ---
+    private void UcitajPodatke()
+    {
+        if (File.Exists(PutanjaDoFajla))
+        {
+            string json = File.ReadAllText(PutanjaDoFajla);
+            Kuponi = JsonSerializer.Deserialize<List<Kupon>>(json) ?? new List<Kupon>();
+        }
+    }
+
+    private void SacuvajStanje()
+    {
+        string json = JsonSerializer.Serialize(Kuponi);
+        File.WriteAllText(PutanjaDoFajla, json);
+    }
+}

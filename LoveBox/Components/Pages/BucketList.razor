@@ -1,0 +1,125 @@
+﻿@page "/bucketlist"
+@using System.Text.Json
+@using System.IO
+@using Microsoft.Maui.Storage
+@inject HttpClient Http
+@using System.Net.Http.Json
+
+<div class="mobile-layout page-enter">
+    <div class="main-content" style="width: 100%;">
+        <h1 class="glavni-naslov-soft text-center">Naša Lista Želja ✨</h1>
+        <p class="text-center mb-3" style="color: var(--lb-sepia); font-size: 0.9rem;">Stvari koje želimo da uradimo zajedno.</p>
+
+        <div class="podesavanja-sekcija mb-4">
+            <label class="lb-label">Dodaj novi cilj ili želju:</label>
+            <div style="display: flex; gap: 10px; width: 100%;">
+                <input type="text" class="lb-input" @bind="NovaZelja" @onkeyup="HandleKeyUp" placeholder="Npr. Videti polarnu svetlost..." style="margin: 0; flex: 1;" />
+                <button class="btn-primary" @onclick="DodajZelju" style="width: auto; padding: 0 20px; margin: 0;">➕</button>
+            </div>
+        </div>
+
+        <h3 class="glavni-naslov-soft" style="font-size: 1.2rem;">Planiramo da ostvarimo:</h3>
+        <div class="lista-stavki w-100 mb-4">
+            @if (!SveZelje.Any(z => !z.Zavrseno))
+            {
+                <p class="text-center" style="color: var(--lb-sepia); opacity: 0.7; font-size: 0.9rem; padding: 10px;">Sve želje su ostvarene ili je lista prazna. Vreme je za nove planove! 🚀</p>
+            }
+            else
+            {
+                @foreach (var zelja in SveZelje.Where(z => !z.Zavrseno))
+                {
+                    <div class="stavka-kartica pop-in">
+                        <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                            <input type="checkbox" class="lb-checkbox" checked="@zelja.Zavrseno" @onchange="() => PromeniStatus(zelja)" />
+                            <span style="color: var(--lb-sepia); font-size: 0.95rem;">@zelja.Naslov</span>
+                        </div>
+                        <button class="btn-obrisi" @onclick="() => ObrisiZelju(zelja)">🗑️</button>
+                    </div>
+                }
+            }
+        </div>
+
+        @if (SveZelje.Any(z => z.Zavrseno))
+        {
+            <h3 class="glavni-naslov-soft" style="font-size: 1.1rem; color: #a18888; margin-top: 20px;">Ostvareni snovi 🎉:</h3>
+            <div class="lista-stavki w-100 mb-5" style="opacity: 0.75;">
+                @foreach (var zelja in SveZelje.Where(z => z.Zavrseno))
+                {
+                    <div class="stavka-kartica" style="background-color: rgba(255, 255, 255, 0.4);">
+                        <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                            <input type="checkbox" class="lb-checkbox" checked="@zelja.Zavrseno" @onchange="() => PromeniStatus(zelja)" />
+                            <span style="color: #a18888; font-size: 0.95rem; text-decoration: line-through;">@zelja.Naslov</span>
+                        </div>
+                        <button class="btn-obrisi" @onclick="() => ObrisiZelju(zelja)">🗑️</button>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private string NovaZelja = "";
+    private List<BucketStavka> SveZelje = new List<BucketStavka>();
+
+    private string PutanjaDoFajla => Path.Combine(FileSystem.AppDataDirectory, "bucket_list.json");
+
+    public class BucketStavka
+    {
+        public int Id { get; set; }
+        public string Naslov { get; set; }
+        public bool Zavrseno { get; set; }
+    }
+
+    protected override void OnInitialized()
+    {
+        UcitajPodatke();
+    }
+
+    private void DodajZelju()
+    {
+        if (!string.IsNullOrWhiteSpace(NovaZelja))
+        {
+            int noviId = SveZelje.Any() ? SveZelje.Max(z => z.Id) + 1 : 1;
+            SveZelje.Add(new BucketStavka { Id = noviId, Naslov = NovaZelja, Zavrseno = false });
+            SacuvajStanje();
+            NovaZelja = "";
+        }
+    }
+
+    private void PromeniStatus(BucketStavka zelja)
+    {
+        zelja.Zavrseno = !zelja.Zavrseno;
+        SacuvajStanje();
+    }
+
+    private void ObrisiZelju(BucketStavka zelja)
+    {
+        SveZelje.Remove(zelja);
+        SacuvajStanje();
+    }
+
+    private void HandleKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            DodajZelju();
+        }
+    }
+
+    // --- LOKALNA MEMORIJA ---
+    private void UcitajPodatke()
+    {
+        if (File.Exists(PutanjaDoFajla))
+        {
+            string json = File.ReadAllText(PutanjaDoFajla);
+            SveZelje = JsonSerializer.Deserialize<List<BucketStavka>>(json) ?? new List<BucketStavka>();
+        }
+    }
+
+    private void SacuvajStanje()
+    {
+        string json = JsonSerializer.Serialize(SveZelje);
+        File.WriteAllText(PutanjaDoFajla, json);
+    }
+}
