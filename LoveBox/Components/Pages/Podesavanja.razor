@@ -55,32 +55,39 @@
 </div>
 
 @code {
+    // Preference keys kept in one place to avoid typo-mismatches between get/set.
+    private const string KeySosBroj = "SosBroj";
+    private const string KeySosPoruka = "SosPoruka";
+    private const string KeyAvatar = "IzabraniAvatar";
+
     // --- PODACI ZA SOS ---
-    private string SosBroj = "+381641269869";
-    private string SosPoruka = "Nedostaješ mi Piki ❤️";
+    // No personal data baked into source. Defaults are empty so nothing private
+    // is ever committed to the repo; the user fills these in on-device.
+    private string SosBroj = "";
+    private string SosPoruka = "";
 
     // --- PODACI ZA AVATAR ---
-    private List<string> Avatari = new List<string> { "🐥", "🐻", "🦊", "🐯", "🐶" };
+    private List<string> Avatari = new() { "🐥", "🐻", "🦊", "🐯", "🐶" };
     private string IzabraniAvatar = "🐥";
 
     protected override void OnInitialized()
     {
-        // Ovde ćemo kasnije učitavati iz Preferences/File
-        SosBroj = Microsoft.Maui.Storage.Preferences.Default.Get("SosBroj", "+381641269869");
-        SosPoruka = Microsoft.Maui.Storage.Preferences.Default.Get("SosPoruka", "Nedostaješ mi Piki ❤️");
+        SosBroj = Microsoft.Maui.Storage.Preferences.Default.Get(KeySosBroj, "");
+        SosPoruka = Microsoft.Maui.Storage.Preferences.Default.Get(KeySosPoruka, "");
+        IzabraniAvatar = Microsoft.Maui.Storage.Preferences.Default.Get(KeyAvatar, "🐥");
     }
 
     private void IzaberiAvatar(string avatar)
     {
         IzabraniAvatar = avatar;
-        // Ovde ide logika za čuvanje u Preferences
+        // Previously a no-op: the choice never persisted and reset on every launch.
+        Microsoft.Maui.Storage.Preferences.Default.Set(KeyAvatar, avatar);
     }
 
     private void SacuvajSos()
     {
-        Microsoft.Maui.Storage.Preferences.Default.Set("SosBroj", SosBroj);
-        Microsoft.Maui.Storage.Preferences.Default.Set("SosPoruka", SosPoruka);
-        // Opciona poruka o uspehu
+        Microsoft.Maui.Storage.Preferences.Default.Set(KeySosBroj, SosBroj);
+        Microsoft.Maui.Storage.Preferences.Default.Set(KeySosPoruka, SosPoruka);
     }
 
     private void OtvoriListuPoruka() { NavManager.NavigateTo("/podesavanja/poruke"); }

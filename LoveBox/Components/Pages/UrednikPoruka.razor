@@ -1,8 +1,7 @@
 ﻿@page "/podesavanja/poruke"
-@using System.Text.Json
-@using System.IO
-@using Microsoft.Maui.Storage
 @inject NavigationManager NavManager
+@inject Services.IPorukaGenerator Generator
+@inject Services.ILocalStore Store
 
 <div class="mobile-layout page-enter">
     <div class="main-content" style="width: 100%;">
@@ -19,7 +18,7 @@
         </div>
 
         <div class="podesavanja-sekcija" style="position: relative; overflow: hidden;">
-            
+
             @if (!AiModAktivan)
             {
                 <div class="pop-in w-100">
@@ -33,7 +32,7 @@
                 <div class="pop-in w-100">
                     <label class="lb-label" style="color: var(--lb-coral-pink);">Opiši Saru (šta voli, vrline, mane...):</label>
                     <textarea class="lb-input" @bind="OpisZaAi" rows="3" placeholder="Npr. Tvrdoglava je, voli mace, obožava Witcher 3, ima prelepe oči..."></textarea>
-                    
+
                     <button class="btn-primary mt-3 w-100" @onclick="GenerisiAiPredloge" disabled="@UcitavanjeAi">
                         @if (UcitavanjeAi)
                         {
@@ -41,7 +40,6 @@
                         }
                         else
                         {
-
                             <span>✨ GENERIŠI PREDLOGE</span>
                         }
                     </button>
@@ -92,43 +90,35 @@
 @code {
     private bool AiModAktivan = false;
     private bool UcitavanjeAi = false;
-    
-    // Polja za unos
+
     private string NovaPoruka = "";
     private string OpisZaAi = "";
-    
-    // Liste
-    private List<string> Poruke = new List<string>();
-    private List<string> AiPredlozi = new List<string>();
 
-    private string PutanjaDoFajla => Path.Combine(FileSystem.AppDataDirectory, "dnevne_poruke.json");
+    private List<string> Poruke = new();
+    private List<string> AiPredlozi = new();
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        UcitajPodatke();
+        Poruke = await Store.LoadListAsync<string>(Services.StoreKeys.Poruke);
     }
 
-    // --- MANUELNI UNOS ---
-    private void DodajPoruku()
+    private async Task DodajPoruku()
     {
         if (!string.IsNullOrWhiteSpace(NovaPoruka))
         {
-            Poruke.Add(NovaPoruka);
-            SacuvajStanje();
+            Poruke.Add(NovaPoruka.Trim());
             NovaPoruka = "";
+            await SacuvajStanje();
         }
     }
 
-    // --- AI MOD LOGIKA ---
-    private void DodajIzPredloga(string predlog)
+    private async Task DodajIzPredloga(string predlog)
     {
         if (!Poruke.Contains(predlog))
         {
             Poruke.Add(predlog);
-            SacuvajStanje();
-            
-            // Opciono: Skloni ga iz predloga kad ga doda
             AiPredlozi.Remove(predlog);
+            await SacuvajStanje();
         }
     }
 
@@ -140,49 +130,19 @@
         AiPredlozi.Clear();
         StateHasChanged();
 
-        // Simulacija čekanja na API (1.5 sekunde)
-        await Task.Delay(1500);
-
-        // OVO JE MESTO GDE ZOVEŠ PRAVI API (npr. HttpClient.PostAsync ka Google Gemini)
-        // Za sada, naš "Pametni Simulator" analizira tekst i pravi personalizovane poruke:
-        string opis = OpisZaAi.ToLower();
-        
-        AiPredlozi.Add("Zato što i pored svih mojih mana, ti biraš da budeš tu.");
-        AiPredlozi.Add("Zato što me tvoj osmeh leči i kad mi je najteže.");
-        AiPredlozi.Add("Zato što je svaki dan sa tobom nova, prelepa avantura.");
-
-        if (opis.Contains("oči")) AiPredlozi.Add("Zato što se u tvojim očima gubim iznova svaki dan.");
-        if (opis.Contains("tvrdoglav")) AiPredlozi.Add("Zato što volim čak i tu tvoju preslatku tvrdoglavost.");
-        if (opis.Contains("witcher") || opis.Contains("igric")) AiPredlozi.Add("Zato što si ti moj omiljeni Player 2 u životu.");
-        if (opis.Contains("ljut")) AiPredlozi.Add("Zato što si najslađa na svetu kad se ljutiš na mene.");
-        if (opis.Contains("mac") || opis.Contains("mack")) AiPredlozi.Add("Zato što si umiljata baš kao tvoje mace koje toliko voliš.");
-        
-        AiPredlozi.Add("Zato što me razumeš i kada ne izgovorim ni reč.");
-        AiPredlozi.Add("Zato što uz tebe želim da budem bolji čovek.");
+        // Delegated to IPorukaGenerator. Today this is the local mock; swapping
+        // the DI registration to a Gemini-backed implementation requires no change here.
+        AiPredlozi = await Generator.GenerisiPredlogeAsync(OpisZaAi);
 
         UcitavanjeAi = false;
-        StateHasChanged();
     }
 
-    private void ObrisiPoruku(string p)
+    private async Task ObrisiPoruku(string p)
     {
         Poruke.Remove(p);
-        SacuvajStanje();
+        await SacuvajStanje();
     }
 
-    // --- LOKALNA MEMORIJA ---
-    private void UcitajPodatke()
-    {
-        if (File.Exists(PutanjaDoFajla))
-        {
-            string json = File.ReadAllText(PutanjaDoFajla);
-            Poruke = JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
-        }
-    }
-
-    private void SacuvajStanje()
-    {
-        string json = JsonSerializer.Serialize(Poruke);
-        File.WriteAllText(PutanjaDoFajla, json);
-    }
+    private Task SacuvajStanje() =>
+        Store.SaveListAsync(Services.StoreKeys.Poruke, Poruke);
 }

@@ -15,7 +15,7 @@
         <div class="sos-container mt-4 mb-5 w-100 text-center">
             <p class="sos-subtext mb-2 px-3" style="font-size: 0.9rem; line-height: 1.2;">Težak dan? Boli te nešto?</p>
             
-            <a href="sms:+381641269869?body=Nedostaješ%20mi%20Piki%20❤️" class="sos-button text-decoration-none">
+            <a href="@SosLink" class="sos-button text-decoration-none">
                 <span class="sos-text-main">SOS</span>
             </a>
             <span class="sos-subtext mt-2"></span>
@@ -25,6 +25,7 @@
 
 @code {
     private string DnevnaPoruka = "";
+    private string SosLink = "#";
 
    private List<string> Razlozi = new List<string>
 {
@@ -186,8 +187,18 @@
 
         int prosloDana = (DateTime.Today - pocetniDatum).Days;
 
-        int izabranIndex = prosloDana % Razlozi.Count;
+        // Guard against a negative index when "today" is before the start date
+        // (% can return a negative value in C#).
+        int izabranIndex = ((prosloDana % Razlozi.Count) + Razlozi.Count) % Razlozi.Count;
 
         DnevnaPoruka = Razlozi[izabranIndex];
+
+        // Build the SOS link from the user's saved settings instead of hardcoding
+        // a personal phone number into source.
+        var broj = Microsoft.Maui.Storage.Preferences.Default.Get("SosBroj", "");
+        var poruka = Microsoft.Maui.Storage.Preferences.Default.Get("SosPoruka", "");
+        SosLink = string.IsNullOrWhiteSpace(broj)
+            ? "/podesavanja"
+            : $"sms:{broj}?body={Uri.EscapeDataString(poruka)}";
     }
 }
