@@ -1,9 +1,5 @@
 ﻿@page "/bucketlist"
-@using System.Text.Json
-@using System.IO
-@using Microsoft.Maui.Storage
-@inject HttpClient Http
-@using System.Net.Http.Json
+@inject Services.ILocalStore Store
 
 <div class="mobile-layout page-enter">
     <div class="main-content" style="width: 100%;">
@@ -60,66 +56,48 @@
 
 @code {
     private string NovaZelja = "";
-    private List<BucketStavka> SveZelje = new List<BucketStavka>();
-
-    private string PutanjaDoFajla => Path.Combine(FileSystem.AppDataDirectory, "bucket_list.json");
+    private List<BucketStavka> SveZelje = new();
 
     public class BucketStavka
     {
-        public int Id { get; set; }
-        public string Naslov { get; set; }
+        public string Id { get; set; } = Guid.NewGuid().ToString();
+        public string Naslov { get; set; } = "";
         public bool Zavrseno { get; set; }
     }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        UcitajPodatke();
+        SveZelje = await Store.LoadListAsync<BucketStavka>(Services.StoreKeys.BucketList);
     }
 
-    private void DodajZelju()
+    private async Task DodajZelju()
     {
         if (!string.IsNullOrWhiteSpace(NovaZelja))
         {
-            int noviId = SveZelje.Any() ? SveZelje.Max(z => z.Id) + 1 : 1;
-            SveZelje.Add(new BucketStavka { Id = noviId, Naslov = NovaZelja, Zavrseno = false });
-            SacuvajStanje();
+            SveZelje.Add(new BucketStavka { Naslov = NovaZelja.Trim(), Zavrseno = false });
             NovaZelja = "";
+            await SacuvajStanje();
         }
     }
 
-    private void PromeniStatus(BucketStavka zelja)
+    private async Task PromeniStatus(BucketStavka zelja)
     {
         zelja.Zavrseno = !zelja.Zavrseno;
-        SacuvajStanje();
+        await SacuvajStanje();
     }
 
-    private void ObrisiZelju(BucketStavka zelja)
+    private async Task ObrisiZelju(BucketStavka zelja)
     {
         SveZelje.Remove(zelja);
-        SacuvajStanje();
+        await SacuvajStanje();
     }
 
-    private void HandleKeyUp(KeyboardEventArgs e)
+    private async Task HandleKeyUp(KeyboardEventArgs e)
     {
         if (e.Key == "Enter")
-        {
-            DodajZelju();
-        }
+            await DodajZelju();
     }
 
-    // --- LOKALNA MEMORIJA ---
-    private void UcitajPodatke()
-    {
-        if (File.Exists(PutanjaDoFajla))
-        {
-            string json = File.ReadAllText(PutanjaDoFajla);
-            SveZelje = JsonSerializer.Deserialize<List<BucketStavka>>(json) ?? new List<BucketStavka>();
-        }
-    }
-
-    private void SacuvajStanje()
-    {
-        string json = JsonSerializer.Serialize(SveZelje);
-        File.WriteAllText(PutanjaDoFajla, json);
-    }
+    private Task SacuvajStanje() =>
+        Store.SaveListAsync(Services.StoreKeys.BucketList, SveZelje);
 }

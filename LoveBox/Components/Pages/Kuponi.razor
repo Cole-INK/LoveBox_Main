@@ -1,11 +1,9 @@
 ﻿@page "/kuponi"
-@using System.Text.Json
-@using System.IO
-@using Microsoft.Maui.Storage
+@inject Services.ILocalStore Store
 
 <div class="mobile-layout page-enter">
     <div class="main-content" style="width: 100%;">
-        
+
         <h1 class="glavni-naslov-soft">Ljubavni Kuponi 🎟️</h1>
         <p class="podnaslov text-center">Pažljivo biraj, nema povraćaja!</p>
 
@@ -83,63 +81,43 @@
 }
 
 @code {
-    private string PutanjaDoFajla => Path.Combine(FileSystem.AppDataDirectory, "nasi_kuponi.json");
-
     private bool PrikazanModal = false;
     private bool PrikazanModalDodaj = false;
-    private Kupon IzabraniKupon;
-    private Kupon NoviKupon = new Kupon();
+    private Kupon? IzabraniKupon;
+    private Kupon NoviKupon = new();
 
+    // NOTE: shares the same store key as UrednikKupona.razor, so the model
+    // shape (string Guid Id) MUST match that page to avoid deserialization drift.
     public class Kupon
     {
-        public int Id { get; set; }
-        public string Naslov { get; set; }
-        public string Opis { get; set; }
-        public string Ikona { get; set; }
+        public string Id { get; set; } = Guid.NewGuid().ToString();
+        public string Naslov { get; set; } = "";
+        public string Opis { get; set; } = "";
+        public string Ikona { get; set; } = "";
         public bool Iskoriscen { get; set; }
     }
 
-    private List<Kupon> ListaKupona = new List<Kupon>();
+    private List<Kupon> ListaKupona = new();
 
-    // OVO SE POKREĆE KADA SE STRANICA UČITA
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        UcitajKupone();
-    }
+        ListaKupona = await Store.LoadListAsync<Kupon>(Services.StoreKeys.Kuponi);
 
-    private void UcitajKupone()
-    {
-        try
+        // First run: seed a few starter coupons so the page isn't empty.
+        if (!ListaKupona.Any())
         {
-            if (File.Exists(PutanjaDoFajla))
+            ListaKupona = new List<Kupon>
             {
-                string json = File.ReadAllText(PutanjaDoFajla);
-                ListaKupona = JsonSerializer.Deserialize<List<Kupon>>(json);
-            }
-            else
-            {
-                // Ako aplikacija prvi put radi, daj joj početne kupone
-                ListaKupona = new List<Kupon>
-                {
-                    new Kupon { Id = 1, Naslov = "Masaža", Opis = "Pola sata opuštajuće masaže posle napornog dana.", Ikona = "💆‍♀️", Iskoriscen = false },
-                    new Kupon { Id = 2, Naslov = "Kraljevska vožnja", Opis = "Vožnja gde god poželiš, ti si DJ.", Ikona = "🏎️", Iskoriscen = false },
-                    new Kupon { Id = 3, Naslov = "Piki je šef kuhinje", Opis = "Danas ja spremam naša dva velika obroka.", Ikona = "👨‍🍳", Iskoriscen = false }
-                };
-                SacuvajStanje();
-            }
-        }
-        catch
-        {
-            // U slučaju greške pri čitanju fajla
-            ListaKupona = new List<Kupon>();
+                new() { Naslov = "Masaža", Opis = "Pola sata opuštajuće masaže posle napornog dana.", Ikona = "💆‍♀️" },
+                new() { Naslov = "Kraljevska vožnja", Opis = "Vožnja gde god poželiš, ti si DJ.", Ikona = "🏎️" },
+                new() { Naslov = "Piki je šef kuhinje", Opis = "Danas ja spremam naša dva velika obroka.", Ikona = "👨‍🍳" }
+            };
+            await SacuvajStanje();
         }
     }
 
-    private void SacuvajStanje()
-    {
-        string json = JsonSerializer.Serialize(ListaKupona);
-        File.WriteAllText(PutanjaDoFajla, json);
-    }
+    private Task SacuvajStanje() =>
+        Store.SaveListAsync(Services.StoreKeys.Kuponi, ListaKupona);
 
     // -- LOGIKA ZA KORIŠĆENJE --
     private void OtvoriModal(Kupon kupon)
@@ -150,12 +128,12 @@
 
     private void ZatvoriModal() => PrikazanModal = false;
 
-    private void IskoristiKupon()
+    private async Task IskoristiKupon()
     {
         if (IzabraniKupon != null)
         {
             IzabraniKupon.Iskoriscen = true;
-            SacuvajStanje(); // ODMAH SPAŠAVA U MEMORIJU
+            await SacuvajStanje();
         }
         PrikazanModal = false;
     }
@@ -169,14 +147,13 @@
 
     private void ZatvoriModalDodaj() => PrikazanModalDodaj = false;
 
-    private void SacuvajNoviKupon()
+    private async Task SacuvajNoviKupon()
     {
         if (!string.IsNullOrWhiteSpace(NoviKupon.Naslov))
         {
-            NoviKupon.Id = ListaKupona.Any() ? ListaKupona.Max(k => k.Id) + 1 : 1;
             NoviKupon.Iskoriscen = false;
             ListaKupona.Add(NoviKupon);
-            SacuvajStanje(); // SPAŠAVA NOVI KUPON
+            await SacuvajStanje();
         }
         PrikazanModalDodaj = false;
     }
