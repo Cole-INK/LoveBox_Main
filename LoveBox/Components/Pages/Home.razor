@@ -6,11 +6,12 @@
         
         <h1 class="glavni-naslov-soft">Zašto Piki voli Saru ❤️</h1>
 
-        <div class="speech-bubble soft-bounce">
-            <p class="m-0">@DnevnaPoruka</p>
+        <div class="avatar-govori">
+            <div class="govor-balon soft-bounce">
+                <p class="m-0">@DnevnaPoruka</p>
+            </div>
+            <img src="images/avatars/@(IzabraniAvatar).jpg" alt="Avatar" class="avatar-govornik" />
         </div>
-
-        <img src="Pile_Sajt.png" alt="Pile Narator" class="pile-image-soft" />
 
         <div class="sos-container mt-4 mb-5 w-100 text-center">
             <p class="sos-subtext mb-2 px-3" style="font-size: 0.9rem; line-height: 1.2;">Težak dan? Boli te nešto?</p>
@@ -26,6 +27,7 @@
 @code {
     private string DnevnaPoruka = "";
     private string SosLink = "#";
+    private string IzabraniAvatar = "pile";
 
    private List<string> Razlozi = new List<string>
 {
@@ -192,6 +194,9 @@
         int izabranIndex = ((prosloDana % Razlozi.Count) + Razlozi.Count) % Razlozi.Count;
 
         DnevnaPoruka = Razlozi[izabranIndex];
+
+        // Which avatar should "speak" today's message.
+        IzabraniAvatar = Microsoft.Maui.Storage.Preferences.Default.Get("SelectedAvatar", "pile");
 
         // Build the SOS link from the user's saved settings instead of hardcoding
         // a personal phone number into source.

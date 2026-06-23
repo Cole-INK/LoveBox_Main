@@ -11,11 +11,16 @@
         
         <div class="podesavanja-sekcija pop-in">
             <h3 class="sekcija-naslov">Tvoj Avatar</h3>
-            <div class="avatar-izbor">
+            <p class="avatar-hint">Prevuci i izaberi svog ljubimca 💕</p>
+            <div class="avatar-carousel">
                 @foreach (var avatar in Avatari)
                 {
-                    <div class="avatar-krug @(IzabraniAvatar == avatar ? "aktivni" : "")" @onclick="() => IzaberiAvatar(avatar)">
-                        @avatar
+                    <div class="avatar-card @(IzabraniAvatar == avatar.Key ? "aktivni" : "")"
+                         @onclick="() => IzaberiAvatar(avatar.Key)">
+                        <div class="avatar-slika-okvir">
+                            <img src="images/avatars/@(avatar.Key).jpg" alt="@avatar.Value" loading="lazy" />
+                        </div>
+                        <span class="avatar-ime">@avatar.Value</span>
                     </div>
                 }
             </div>
@@ -58,7 +63,8 @@
     // Preference keys kept in one place to avoid typo-mismatches between get/set.
     private const string KeySosBroj = "SosBroj";
     private const string KeySosPoruka = "SosPoruka";
-    private const string KeyAvatar = "IzabraniAvatar";
+    private const string KeyAvatar = "SelectedAvatar";
+    private const string DefaultAvatar = "pile";
 
     // --- PODACI ZA SOS ---
     // No personal data baked into source. Defaults are empty so nothing private
@@ -67,21 +73,36 @@
     private string SosPoruka = "";
 
     // --- PODACI ZA AVATAR ---
-    private List<string> Avatari = new() { "🐥", "🐻", "🦊", "🐯", "🐶" };
-    private string IzabraniAvatar = "🐥";
+    // Key = filename (images/avatars/{key}.jpg) and the value stored in Preferences.
+    // Value = friendly display name shown under each card.
+    private readonly Dictionary<string, string> Avatari = new()
+    {
+        ["pile"] = "Pile",
+        ["meda"] = "Meda",
+        ["mica_cica"] = "Mica / Cica",
+        ["poni_noni"] = "Poni Noni",
+        ["ljubav"] = "Ljubav",
+        ["coka"] = "Coka",
+        ["dusa"] = "Duša",
+        ["lavic"] = "Lavić",
+        ["lavic_shield"] = "Lavić Štit",
+        ["beba"] = "Beba"
+    };
+
+    private string IzabraniAvatar = DefaultAvatar;
 
     protected override void OnInitialized()
     {
         SosBroj = Microsoft.Maui.Storage.Preferences.Default.Get(KeySosBroj, "");
         SosPoruka = Microsoft.Maui.Storage.Preferences.Default.Get(KeySosPoruka, "");
-        IzabraniAvatar = Microsoft.Maui.Storage.Preferences.Default.Get(KeyAvatar, "🐥");
+        IzabraniAvatar = Microsoft.Maui.Storage.Preferences.Default.Get(KeyAvatar, DefaultAvatar);
     }
 
-    private void IzaberiAvatar(string avatar)
+    private void IzaberiAvatar(string avatarKey)
     {
-        IzabraniAvatar = avatar;
-        // Previously a no-op: the choice never persisted and reset on every launch.
-        Microsoft.Maui.Storage.Preferences.Default.Set(KeyAvatar, avatar);
+        IzabraniAvatar = avatarKey;
+        // Saves instantly under "SelectedAvatar" so every other page can read it.
+        Microsoft.Maui.Storage.Preferences.Default.Set(KeyAvatar, avatarKey);
     }
 
     private void SacuvajSos()
