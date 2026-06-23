@@ -27,6 +27,13 @@
             }, 180);
         });
     };
+
+    // Smoothly scrolls the avatar carousel when arrow buttons are clicked.
+    window.loveboxCarousel = {
+        scrollBy: (el, amount) => {
+            if (el) el.scrollBy({ left: amount, behavior: 'smooth' });
+        }
+    };
 </script>
 <body>
 

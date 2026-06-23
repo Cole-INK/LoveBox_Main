@@ -3,6 +3,7 @@
 @using System.IO
 @using Microsoft.Maui.Storage
 @inject NavigationManager NavManager
+@inject IJSRuntime JS
 
 <div class="mobile-layout page-enter">
     <div class="main-content" style="width: 100%;">
@@ -11,18 +12,22 @@
         
         <div class="podesavanja-sekcija pop-in">
             <h3 class="sekcija-naslov">Tvoj Avatar</h3>
-            <p class="avatar-hint">Prevuci i izaberi svog ljubimca 💕</p>
-            <div class="avatar-carousel">
-                @foreach (var avatar in Avatari)
-                {
-                    <div class="avatar-card @(IzabraniAvatar == avatar.Key ? "aktivni" : "")"
-                         @onclick="() => IzaberiAvatar(avatar.Key)">
-                        <div class="avatar-slika-okvir">
-                            <img src="images/avatars/@(avatar.Key).jpg" alt="@avatar.Value" loading="lazy" />
+            <p class="avatar-hint">Izaberi svog ljubimca 💕</p>
+            <div class="avatar-carousel-wrap">
+                <button class="carousel-strelica levo" @onclick="ScrollLevo" aria-label="Prethodni">‹</button>
+                <div class="avatar-carousel" id="avatarCarousel" @ref="_carouselEl">
+                    @foreach (var avatar in Avatari)
+                    {
+                        <div class="avatar-card @(IzabraniAvatar == avatar.Key ? "aktivni" : "")"
+                             @onclick="() => IzaberiAvatar(avatar.Key)">
+                            <div class="avatar-slika-okvir">
+                                <img src="images/avatars/@(avatar.Key).png" alt="@avatar.Value" loading="lazy" />
+                            </div>
+                            <span class="avatar-ime">@avatar.Value</span>
                         </div>
-                        <span class="avatar-ime">@avatar.Value</span>
-                    </div>
-                }
+                    }
+                </div>
+                <button class="carousel-strelica desno" @onclick="ScrollDesno" aria-label="Sledeći">›</button>
             </div>
         </div>
 
@@ -91,6 +96,9 @@
 
     private string IzabraniAvatar = DefaultAvatar;
 
+    // Reference to the scroll container so the arrow buttons can nudge it.
+    private ElementReference _carouselEl;
+
     protected override void OnInitialized()
     {
         SosBroj = Microsoft.Maui.Storage.Preferences.Default.Get(KeySosBroj, "");
@@ -104,6 +112,15 @@
         // Saves instantly under "SelectedAvatar" so every other page can read it.
         Microsoft.Maui.Storage.Preferences.Default.Set(KeyAvatar, avatarKey);
     }
+
+    // Scroll roughly one "card + gap" per click; smooth behaviour set in JS.
+    private const double ScrollKorak = 224;
+
+    private async Task ScrollLevo() =>
+        await JS.InvokeVoidAsync("loveboxCarousel.scrollBy", _carouselEl, -ScrollKorak);
+
+    private async Task ScrollDesno() =>
+        await JS.InvokeVoidAsync("loveboxCarousel.scrollBy", _carouselEl, ScrollKorak);
 
     private void SacuvajSos()
     {
