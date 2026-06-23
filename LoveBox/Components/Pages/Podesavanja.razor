@@ -3,6 +3,7 @@
 @using System.IO
 @using Microsoft.Maui.Storage
 @inject NavigationManager NavManager
+@inject IJSRuntime JS
 
 <div class="mobile-layout page-enter">
     <div class="main-content" style="width: 100%;">
@@ -11,13 +12,22 @@
         
         <div class="podesavanja-sekcija pop-in">
             <h3 class="sekcija-naslov">Tvoj Avatar</h3>
-            <div class="avatar-izbor">
-                @foreach (var avatar in Avatari)
-                {
-                    <div class="avatar-krug @(IzabraniAvatar == avatar ? "aktivni" : "")" @onclick="() => IzaberiAvatar(avatar)">
-                        @avatar
-                    </div>
-                }
+            <p class="avatar-hint">Izaberi svog ljubimca 💕</p>
+            <div class="avatar-carousel-wrap">
+                <button class="carousel-strelica levo" @onclick="ScrollLevo" aria-label="Prethodni">‹</button>
+                <div class="avatar-carousel" id="avatarCarousel" @ref="_carouselEl">
+                    @foreach (var avatar in Avatari)
+                    {
+                        <div class="avatar-card @(IzabraniAvatar == avatar.Key ? "aktivni" : "")"
+                             @onclick="() => IzaberiAvatar(avatar.Key)">
+                            <div class="avatar-slika-okvir">
+                                <img src="images/avatars/@(avatar.Key).png" alt="@avatar.Value" loading="lazy" />
+                            </div>
+                            <span class="avatar-ime">@avatar.Value</span>
+                        </div>
+                    }
+                </div>
+                <button class="carousel-strelica desno" @onclick="ScrollDesno" aria-label="Sledeći">›</button>
             </div>
         </div>
 
@@ -58,7 +68,8 @@
     // Preference keys kept in one place to avoid typo-mismatches between get/set.
     private const string KeySosBroj = "SosBroj";
     private const string KeySosPoruka = "SosPoruka";
-    private const string KeyAvatar = "IzabraniAvatar";
+    private const string KeyAvatar = "SelectedAvatar";
+    private const string DefaultAvatar = "pile";
 
     // --- PODACI ZA SOS ---
     // No personal data baked into source. Defaults are empty so nothing private
@@ -67,22 +78,49 @@
     private string SosPoruka = "";
 
     // --- PODACI ZA AVATAR ---
-    private List<string> Avatari = new() { "🐥", "🐻", "🦊", "🐯", "🐶" };
-    private string IzabraniAvatar = "🐥";
+    // Key = filename (images/avatars/{key}.jpg) and the value stored in Preferences.
+    // Value = friendly display name shown under each card.
+    private readonly Dictionary<string, string> Avatari = new()
+    {
+        ["pile"] = "Pile",
+        ["meda"] = "Meda",
+        ["mica_cica"] = "Mica / Cica",
+        ["poni_noni"] = "Poni Noni",
+        ["ljubav"] = "Ljubav",
+        ["coka"] = "Coka",
+        ["dusa"] = "Duša",
+        ["lavic"] = "Lavić",
+        ["lavic_shield"] = "Lavić Štit",
+        ["beba"] = "Beba"
+    };
+
+    private string IzabraniAvatar = DefaultAvatar;
+
+    // Reference to the scroll container so the arrow buttons can nudge it.
+    private ElementReference _carouselEl;
 
     protected override void OnInitialized()
     {
         SosBroj = Microsoft.Maui.Storage.Preferences.Default.Get(KeySosBroj, "");
         SosPoruka = Microsoft.Maui.Storage.Preferences.Default.Get(KeySosPoruka, "");
-        IzabraniAvatar = Microsoft.Maui.Storage.Preferences.Default.Get(KeyAvatar, "🐥");
+        IzabraniAvatar = Microsoft.Maui.Storage.Preferences.Default.Get(KeyAvatar, DefaultAvatar);
     }
 
-    private void IzaberiAvatar(string avatar)
+    private void IzaberiAvatar(string avatarKey)
     {
-        IzabraniAvatar = avatar;
-        // Previously a no-op: the choice never persisted and reset on every launch.
-        Microsoft.Maui.Storage.Preferences.Default.Set(KeyAvatar, avatar);
+        IzabraniAvatar = avatarKey;
+        // Saves instantly under "SelectedAvatar" so every other page can read it.
+        Microsoft.Maui.Storage.Preferences.Default.Set(KeyAvatar, avatarKey);
     }
+
+    // Scroll roughly one "card + gap" per click; smooth behaviour set in JS.
+    private const double ScrollKorak = 224;
+
+    private async Task ScrollLevo() =>
+        await JS.InvokeVoidAsync("loveboxCarousel.scrollBy", _carouselEl, -ScrollKorak);
+
+    private async Task ScrollDesno() =>
+        await JS.InvokeVoidAsync("loveboxCarousel.scrollBy", _carouselEl, ScrollKorak);
 
     private void SacuvajSos()
     {

@@ -1672,3 +1672,186 @@ body {
     .btn-dodaj-mali:active {
         transform: scale(0.8);
     }
+/* ============================================================
+   AVATAR CAROUSEL  (Podesavanja.razor)
+   CSS-only scroll-snap, hidden scrollbar, soft cozy cards.
+   ============================================================ */
+
+.avatar-hint {
+    font-size: 0.8rem;
+    color: var(--lb-sepia);
+    opacity: 0.7;
+    margin: -4px 0 14px;
+    text-align: center;
+}
+
+/* Wrapper keeps the whole carousel (arrows + scroller) inside the card. */
+.avatar-carousel-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.avatar-carousel {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;   /* momentum scroll on iOS */
+    padding: 6px 6px 14px;
+    scrollbar-width: none;               /* Firefox */
+    -ms-overflow-style: none;            /* old Edge */
+}
+.avatar-carousel::-webkit-scrollbar {
+    display: none;                       /* Chrome / Safari / WebView2 */
+}
+
+.avatar-card {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 4px;
+    transition: transform 0.25s ease;
+    user-select: none;
+}
+
+.avatar-slika-okvir {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--lb-cream);
+    border: 4px solid transparent;
+    box-shadow: var(--lb-shadow-soft);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.avatar-slika-okvir img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.avatar-ime {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--lb-sepia);
+    opacity: 0.75;
+    transition: opacity 0.25s ease, color 0.25s ease;
+    white-space: nowrap;
+}
+
+/* Active state: scale up + thick soft coral ring. */
+.avatar-card.aktivni {
+    transform: scale(1.08);
+}
+.avatar-card.aktivni .avatar-slika-okvir {
+    border-color: var(--lb-coral-pink);
+    box-shadow: 0 6px 18px rgba(231, 142, 152, 0.45);
+}
+.avatar-card.aktivni .avatar-ime {
+    opacity: 1;
+    color: var(--lb-coral-pink);
+}
+
+/* Left/right arrow buttons floating over the carousel edges. */
+.carousel-strelica {
+    position: absolute;
+    top: 44px;                 /* vertically centred on the avatar circles */
+    z-index: 3;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    background: var(--lb-white);
+    color: var(--lb-coral-pink);
+    font-size: 1.5rem;
+    line-height: 1;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(140, 109, 109, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 3px;       /* optical centring of the chevron glyph */
+    transition: transform 0.15s ease, background 0.2s ease;
+}
+.carousel-strelica:hover {
+    background: var(--lb-peach);
+}
+.carousel-strelica:active {
+    transform: scale(0.9);
+}
+.carousel-strelica.levo  { left: -6px; }
+.carousel-strelica.desno { right: -6px; }
+
+/* Soft cream fade at both edges so cards slide in/out gently. */
+.avatar-carousel-wrap::before,
+.avatar-carousel-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 28px;
+    z-index: 2;
+    pointer-events: none;
+}
+.avatar-carousel-wrap::before {
+    left: 0;
+    background: linear-gradient(to right, var(--lb-white), transparent);
+}
+.avatar-carousel-wrap::after {
+    right: 0;
+    background: linear-gradient(to left, var(--lb-white), transparent);
+}
+
+/* ============================================================
+   AVATAR "SPEAKING"  (Home.razor)
+   Character + speech bubble with a CSS tail pointing at it.
+   ============================================================ */
+
+.avatar-govori {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin: 10px 0 4px;
+}
+
+.avatar-govornik {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    margin-top: -6px;        /* tuck slightly under the bubble tail */
+    filter: drop-shadow(0 6px 8px rgba(140, 109, 109, 0.25));
+}
+
+.govor-balon {
+    position: relative;
+    max-width: 300px;
+    background: var(--lb-white);
+    color: var(--lb-sepia);
+    border-radius: var(--lb-radius-lg, 22px);
+    padding: 16px 20px;
+    box-shadow: var(--lb-shadow-soft);
+    text-align: center;
+    font-size: 0.98rem;
+    line-height: 1.35;
+}
+
+/* Speech-bubble tail, pointing DOWN toward the avatar below it. */
+.govor-balon::after {
+    content: "";
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 16px 14px 0 14px;
+    border-style: solid;
+    border-color: var(--lb-white) transparent transparent transparent;
+    filter: drop-shadow(0 4px 3px rgba(140, 109, 109, 0.12));
+}
